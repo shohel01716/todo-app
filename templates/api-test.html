@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Testing Dashboard - TODO App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .endpoint-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        .endpoint-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .method {
+            padding: 5px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        .method.get { background: #28a745; color: white; }
+        .method.post { background: #007bff; color: white; }
+        .method.put { background: #ffc107; color: black; }
+        .method.delete { background: #dc3545; color: white; }
+        .endpoint-url {
+            font-family: monospace;
+            font-size: 1.1em;
+            color: #333;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+        button {
+            padding: 10px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        .response {
+            margin-top: 15px;
+            padding: 15px;
+            background: #2d2d2d;
+            color: #00ff00;
+            border-radius: 5px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            display: none;
+        }
+        .response.show {
+            display: block;
+        }
+        .response.error {
+            color: #ff6b6b;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔌 API Testing Dashboard</h1>
+        <p class="subtitle">Test your REST API endpoints interactively</p>
+
+        <div class="grid">
+            <!-- Health Check -->
+            <div class="endpoint-section">
+                <div class="endpoint-header">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-url">/api/health</span>
+                </div>
+                <button onclick="testHealth()">Test Health</button>
+                <div id="health-response" class="response"></div>
+            </div>
+
+            <!-- Get All Todos -->
+            <div class="endpoint-section">
+                <div class="endpoint-header">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-url">/api/todos</span>
+                </div>
+                <button onclick="getAllTodos()">Get All Todos</button>
+                <div id="todos-response" class="response"></div>
+            </div>
+
+            <!-- Get Stats -->
+            <div class="endpoint-section">
+                <div class="endpoint-header">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-url">/api/stats</span>
+                </div>
+                <button onclick="getStats()">Get Statistics</button>
+                <div id="stats-response" class="response"></div>
+            </div>
+        </div>
+
+        <!-- Create Todo -->
+        <div class="endpoint-section">
+            <div class="endpoint-header">
+                <span class="method post">POST</span>
+                <span class="endpoint-url">/api/todos</span>
+            </div>
+            <div class="input-group">
+                <label>Todo Title:</label>
+                <input type="text" id="create-title" placeholder="Enter todo title" value="Test API Integration">
+            </div>
+            <button onclick="createTodo()">Create Todo</button>
+            <div id="create-response" class="response"></div>
+        </div>
+
+        <!-- Get Single Todo -->
+        <div class="endpoint-section">
+            <div class="endpoint-header">
+                <span class="method get">GET</span>
+                <span class="endpoint-url">/api/todos/{id}</span>
+            </div>
+            <div class="input-group">
+                <label>Todo ID:</label>
+                <input type="number" id="get-id" placeholder="Enter todo ID" value="1">
+            </div>
+            <button onclick="getSingleTodo()">Get Todo</button>
+            <div id="get-response" class="response"></div>
+        </div>
+
+        <!-- Toggle Todo -->
+        <div class="endpoint-section">
+            <div class="endpoint-header">
+                <span class="method put">PUT</span>
+                <span class="endpoint-url">/api/todos/{id}/toggle</span>
+            </div>
+            <div class="input-group">
+                <label>Todo ID:</label>
+                <input type="number" id="toggle-id" placeholder="Enter todo ID" value="1">
+            </div>
+            <button onclick="toggleTodo()">Toggle Status</button>
+            <div id="toggle-response" class="response"></div>
+        </div>
+
+        <!-- Delete Todo -->
+        <div class="endpoint-section">
+            <div class="endpoint-header">
+                <span class="method delete">DELETE</span>
+                <span class="endpoint-url">/api/todos/{id}</span>
+            </div>
+            <div class="input-group">
+                <label>Todo ID:</label>
+                <input type="number" id="delete-id" placeholder="Enter todo ID" value="1">
+            </div>
+            <button onclick="deleteTodo()">Delete Todo</button>
+            <div id="delete-response" class="response"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api';
+
+        function showResponse(elementId, data, isError = false) {
+            const element = document.getElementById(elementId);
+            element.textContent = JSON.stringify(data, null, 2);
+            element.className = 'response show' + (isError ? ' error' : '');
+        }
+
+        async function testHealth() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                showResponse('health-response', data);
+            } catch (error) {
+                showResponse('health-response', { error: error.message }, true);
+            }
+        }
+
+        async function getAllTodos() {
+            try {
+                const response = await fetch(`${API_BASE}/todos`);
+                const data = await response.json();
+                showResponse('todos-response', data);
+            } catch (error) {
+                showResponse('todos-response', { error: error.message }, true);
+            }
+        }
+
+        async function getStats() {
+            try {
+                const response = await fetch(`${API_BASE}/stats`);
+                const data = await response.json();
+                showResponse('stats-response', data);
+            } catch (error) {
+                showResponse('stats-response', { error: error.message }, true);
+            }
+        }
+
+        async function createTodo() {
+            const title = document.getElementById('create-title').value;
+            try {
+                const response = await fetch(`${API_BASE}/todos`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title })
+                });
+                const data = await response.json();
+                showResponse('create-response', data);
+            } catch (error) {
+                showResponse('create-response', { error: error.message }, true);
+            }
+        }
+
+        async function getSingleTodo() {
+            const id = document.getElementById('get-id').value;
+            try {
+                const response = await fetch(`${API_BASE}/todos/${id}`);
+                const data = await response.json();
+                showResponse('get-response', data);
+            } catch (error) {
+                showResponse('get-response', { error: error.message }, true);
+            }
+        }
+
+        async function toggleTodo() {
+            const id = document.getElementById('toggle-id').value;
+            try {
+                const response = await fetch(`${API_BASE}/todos/${id}/toggle`, {
+                    method: 'PUT'
+                });
+                const data = await response.json();
+                showResponse('toggle-response', data);
+            } catch (error) {
+                showResponse('toggle-response', { error: error.message }, true);
+            }
+        }
+
+        async function deleteTodo() {
+            const id = document.getElementById('delete-id').value;
+            try {
+                const response = await fetch(`${API_BASE}/todos/${id}`, {
+                    method: 'DELETE'
+                });
+                const data = await response.json();
+                showResponse('delete-response', data);
+            } catch (error) {
+                showResponse('delete-response', { error: error.message }, true);
+            }
+        }
+    </script>
+</body>
+</html>
